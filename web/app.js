@@ -101,8 +101,7 @@
   }
 
   // ---------- procesar ----------
-  function procesar(ev) {
-    if (ev) ev.preventDefault();
+  function procesar() {
     if (!archivo) return;
     btnProcesar.disabled = true;
     jid = null;
@@ -127,9 +126,9 @@
         mostrarError((r && r.error) || ('Fallo al subir el archivo (código ' + xhr.status + ').'));
         return;
       }
-      id = r.id;
+      jid = r.id;
       pintarPasos('audio');
-      ponBarra(0.06, 'Extrayendo el audio del vídeo…·');
+      ponBarra(0.06, 'Extrayendo el audio del vídeo…');
       pedirProcesar();
     };
     xhr.send(archivo);
@@ -196,19 +195,19 @@
   function contar() {
     const t = textarea.value.trim();
     const palabras = t ? t.split(/\s+/).length : 0;
-    $('resCuenta').textContent = palabras + (palbras === 1 ? ' palabra' : ' palabras') + ' · ' + textarea.value.length + ' caracteres';
+    $('resCuenta').textContent = palabras + (palabras === 1 ? ' palabra' : ' palabras') + ' · ' + textarea.value.length + ' caracteres';
   }
 
   function copiar() {
-    const s = textarea.value;
-    if (!s) return;
+    const t = textarea.value;
+    if (!t) return;
     const listo = () => {
-      $('btnCopiar').textContent = '¶Copiado!';
+      $('btnCopiar').textContent = '¡Copiado!';
       if (copiaTimer) clearTimeout(copiaTimer);
       copiaTimer = setTimeout(() => { $('btnCopiar').textContent = 'Copiar texto'; }, 1600);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(s).then(listo).catch(() => { textarea.select(); document.execCommand('copy'); listo(); });
+      navigator.clipboard.writeText(t).then(listo).catch(() => { textarea.select(); document.execCommand('copy'); listo(); });
     } else {
       textarea.select(); document.execCommand('copy'); listo();
     }
@@ -227,8 +226,8 @@
   $('btnCopiar').addEventListener('click', copiar);
   textarea.addEventListener('input', contar);
 
-  ['dragenter', 'dragov'].forEach(ev => {
-    window.addEventListener(ev, e => { e.preventDefault(); const dt = e.dataTransfer; if (dt && [...(dt.types || [])].includes('Files')) zona.classList.add('encima'); });
+  ['dragenter', 'dragover'].forEach(ev => {
+    window.addEventListener(ev, e => { e.preventDefault(); if (e.dataTransfer && e.dataTransfer.types && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') >= 0) zona.classList.add('encima'); });
   });
   ['dragleave', 'dragend'].forEach(ev => window.addEventListener(ev, () => zona.classList.remove('encima')));
   window.addEventListener('dragover', e => e.preventDefault());
@@ -236,6 +235,8 @@
     e.preventDefault();
     zona.classList.remove('encima');
     const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (f) elegirArchivo(f);
+    if (!f) return;
+    if (!$('panelProgreso').classList.contains('oculto')) return; // no pisar un trabajo en curso
+    elegirArchivo(f);
   });
 })();
