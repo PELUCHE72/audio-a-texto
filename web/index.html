@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audio a Texto · vídeo → audio → texto</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <div class="fondo" aria-hidden="true"><span class="brillo b1"></span><span class="brillo b2"></span></div>
+
+  <header class="cabecera">
+    <div class="marca">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round">
+          <rect x="5" y="10" width="25" height="28" rx="5"/>
+          <path d="M30 20l13-7v22l-13-7z" fill="currentColor" stroke="none"/>
+          <path d="M11 27v6M16.5 23v14M22 26v8" stroke="#1b1305"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Audio a Texto</h1>
+        <p>Sube un vídeo, sácale el audio y pásalo a texto. Todo en tu ordenador.</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Elegir archivo -->
+    <section id="panelSubir" class="tarjeta">
+      <div id="zona" class="zona" tabindex="0" role="button" aria-label="Elegir un vídeo o audio">
+        <input id="archivo" type="file" accept="video/*,audio/*,.mp4,.mov,.mkv,.webm,.avi,.m4v,.mp3,.wav,.m4a,.flac,.ogg,.opus" hidden>
+        <div class="zona-icono" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="58" height="58" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M32 42V14"/><path d="M20 25l12-12 12 12"/>
+            <path d="M10 40v8a6 6 0 0 0 6 6h32a6 6 0 0 0 6-6v-8"/>
+          </svg>
+        </div>
+        <p class="zona-titulo">Arrastra aquí tu vídeo</p>
+        <p class="zona-sub">o pulsa para elegirlo<br><span>MP4, MOV, MKV, WEBM, AVI, MP3, WAV, M4A…</span></p>
+      </div>
+
+      <div id="ficha" class="ficha oculto">
+        <div class="ficha-icono" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="10" width="26" height="28" rx="5"/><path d="M31 20l12-7v22l-12-7z"/>
+          </svg>
+        </div>
+        <div class="ficha-datos">
+          <strong id="fNombre"></strong>
+          <span id="fPeso"></span>
+        </div>
+        <button id="quitar" class="boton-icono" type="button" title="Quitar archivo" aria-label="Quitar archivo">✕</button>
+      </div>
+
+      <div id="opciones" class="opciones oculto">
+        <label class="campo" for="idioma">
+          <span>Idioma del audio</span>
+          <select id="idioma">
+            <option value="auto" selected>Detectar automáticamente</option>
+            <option value="es">Español</option>
+            <option value="en">Inglés</option>
+            <option value="fr">Francés</option>
+            <option value="pt">Portugués</option>
+            <option value="it">Italiano</option>
+            <option value="de">Alemán</option>
+          </select>
+        </label>
+        <button id="btnProcesar" class="boton-principal" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          Extraer audio y transcribir
+        </button>
+      </div>
+
+      <p class="nota">La primera vez se descarga el modelo de voz (unos 460 MB) y se guarda; después funciona sin internet.</p>
+    </section>
+
+    <!-- 2. Progreso -->
+    <section id="panelProgreso" class="tarjeta oculto" aria-live="polite">
+      <h2>Procesando <span id="pNombre" class="nombre-archivo"></span></h2>
+      <ol class="pasos">
+        <li id="pasoSubir"><span class="punto"></span>Subiendo el archivo</li>
+        <li id="pasoAudio"><span class="punto"></span>Extrayendo el audio</li>
+        <li id="pasoTexto"><span class="punto"></span>Pasando la voz a texto</li>
+      </ol>
+      <div class="barra"><div id="barraRelleno"></div></div>
+      <div class="progreso-pie">
+        <span id="pMensaje" class="mensaje">Preparando…</span>
+        <span id="pReloj" class="reloj">0:00</span>
+      </div>
+    </section>
+
+    <!-- 3. Error -->
+    <section id="panelError" class="tarjeta error oculto" role="alert">
+      <h2>Algo ha fallado</h2>
+      <p id="eMensaje"></p>
+      <button id="btnReintentar" class="boton-principal" type="button">Probar con otro archivo</button>
+    </section>
+
+    <!-- 4. Resultado -->
+    <section id="panelResultado" class="tarjeta oculto">
+      <div class="cabecera-res">
+        <h2>Texto transcrito</h2>
+        <span id="resInfo" class="etiqueta"></span>
+      </div>
+
+      <div class="audio-caja">
+        <span class="audio-titulo">Audio extraído</span>
+        <audio id="reproductor" controls preload="metadata"></audio>
+      </div>
+
+      <textarea id="texto" spellcheck="false" rows="10" aria-label="Texto transcrito"></textarea>
+
+      <div class="res-pie">
+        <span id="resCuenta"></span>
+        <button id="btnCopiar" class="boton" type="button">Copiar texto</button>
+      </div>
+
+      <div class="botones">
+        <a id="dlTxt" class="boton" download>Descargar .txt</a>
+        <a id="dlSrt" class="boton" download>Descargar .srt</a>
+        <a id="dlMp3" class="boton" download>Descargar audio .mp3</a>
+        <button id="btnOtro" class="boton-principal" type="button">Otro vídeo</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>Funciona en local · tus archivos no salen de este ordenador</footer>
+  <script src="app.js"></script>
+</body>
+</html>
