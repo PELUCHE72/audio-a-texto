@@ -1,0 +1,55 @@
+AUDIO A TEXTO · app local
+=========================
+
+Qué hace: subes un vídeo (o un audio), la app le extrae el audio con ffmpeg
+y lo pasa a texto con faster-whisper. Todo ocurre en este ordenador.
+
+Cómo abrirla
+------------
+Doble clic en "iniciar.bat".
+Se abre una ventana negra (el servidor) y el navegador en http://127.0.0.1:8765
+Si el puerto 8765 está ocupado, usa el siguiente libre (mira la dirección que sale en la ventana).
+Para cerrarla: pulsa Ctrl+C en la ventana negra o cierra esa ventana.
+
+También puedes abrirla a mano desde una terminal:
+    python servidor.py
+    python servidor.py --no-abrir        (sin abrir el navegador)
+    set PUERTO=9000 && python servidor.py (elegir puerto)
+    set TRANSCRIPTOR_MODELO=medium && python servidor.py  (otro modelo: tiny, base, small, medium, large-v3)
+
+Cómo se usa
+-----------
+1. Arrastra el vídeo a la zona de subida o pulsa para elegirlo.
+2. Elige el idioma (o deja "Detectar automáticamente") y pulsa "Extraer audio y transcribir".
+3. Espera: primero extrae el audio y después transcribe (verás la barra y el porcentaje).
+4. Al terminar puedes escuchar el audio, editar el texto, copiarlo y descargar .txt, .srt o el audio .mp3.
+
+La primera vez que transcribe descarga el modelo de voz "small" (unos 460 MB) y lo guarda en
+C:\Users\<tu usuario>\.cache\huggingface. Las siguientes veces ya no necesita internet.
+
+Requisitos (ya instalados en esta laptop)
+-----------------------------------------
+- Python 3.10 o superior
+- ffmpeg disponible en el PATH
+- Paquetes: faster-whisper, numpy
+
+Si algún día hay que reinstalar los paquetes:
+    python -m pip install faster-whisper numpy
+
+Carpetas y archivos
+-------------------
+servidor.py      servidor local (solo biblioteca estándar de Python) + API
+web/index.html   interfaz
+web/estilo.css   estilos
+web/app.js       lógica del navegador
+datos/           trabajos subidos (vídeo original, audio.mp3 y resultado.json)
+iniciar.bat      arranque con doble clic
+
+Trucos
+------
+- Funciona con vídeos y también con audios sueltos (mp3, wav, m4a, flac, ogg).
+- Formatos de vídeo: mp4, mov, mkv, webm, avi, m4v, mpg, mpeg, ts, 3gp.
+- El modelo "small" va a unas 2 a 4 veces la duración del audio en esta laptop (un vídeo de 1 minuto puede tardar entre 2 y 4 minutos).
+- Con TRANSCRIPTOR_MODELO=tiny o base va más rápido (algo menos preciso); con medium, más lento y preciso.
+- El texto se puede corregir directamente en el recuadro antes de descargarlo.
+- Los archivos de datos/ se pueden borrar cuando quieras; la app los vuelve a crear.
